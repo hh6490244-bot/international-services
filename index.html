@@ -1,38 +1,75 @@
 
+
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>الشركة الدولية - قطاع الخدمات</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>منظومة الشركة الدولية</title>
 <style>
-body {font-family:Arial; background:#eef2f7; margin:0; color:#17324d}
-header {background:#102c50; color:white; text-align:center; padding:25px}
-main {padding:20px; max-width:900px; margin:auto}
-.grid {display:grid; grid-template-columns:repeat(2,1fr); gap:12px}
-.item {background:white; padding:25px 10px; text-align:center; border-radius:12px; font-weight:bold}
-h2 {margin:0}
-footer {text-align:center; padding:20px}
+body{font-family:Arial;background:#eef2f6;margin:0;color:#183047}
+header{background:#123b5d;color:white;padding:25px;text-align:center}
+main{padding:18px;max-width:700px;margin:auto}
+h2{color:#123b5d}
+.menu{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+button{background:#176b87;color:white;border:0;border-radius:10px;padding:20px 8px;font-size:16px;cursor:pointer}
+section{background:white;padding:18px;margin-top:18px;border-radius:12px}
+input{width:95%;padding:12px;margin:7px 0;border:1px solid #ccc;border-radius:7px}
+.hidden{display:none}
 </style>
 </head>
 <body>
 <header>
 <h2>الشركة الدولية</h2>
-<p>قطاع الخدمات</p>
+<h3>قطاع الخدمات</h3>
+<p>منظومة إدارة العمال والمشرفين</p>
 </header>
 <main>
-<h3>لوحة التحكم الرئيسية</h3>
-<div class="grid">
-<div class="item">👷 إدارة الموظفين</div>
-<div class="item">📋 الحضور والانصراف</div>
-<div class="item">🏢 الأقسام</div>
-<div class="item">👨‍💼 المشرفون</div>
-<div class="item">📄 طلبات المغادرة</div>
-<div class="item">📁 الأوراق والمستندات</div>
-<div class="item">💰 كشوف المرتبات</div>
-<div class="item">📊 التقارير</div>
+<h2>القائمة الرئيسية</h2>
+<div class="menu">
+<button onclick="show('workers')">تسجيل العمال</button>
+<button onclick="show('supervisors')">تسجيل المشرفين</button>
+<button onclick="show('attendance')">الحضور والغياب</button>
+<button onclick="show('accounts')">الحسابات</button>
+<button onclick="show('management')">الإدارة</button>
+<button onclick="show('reports')">التقارير</button>
 </div>
+<section id="workers" class="hidden">
+<h2>تسجيل بيانات العامل</h2>
+<input placeholder="اسم العامل">
+<input placeholder="الرقم الوظيفي">
+<input placeholder="رقم الهاتف">
+<input placeholder="العنوان">
+<button>حفظ البيانات</button>
+</section>
+<section id="supervisors" class="hidden">
+<h2>تسجيل المشرفين</h2>
+<input placeholder="اسم المشرف">
+<input placeholder="الرقم الوظيفي">
+<button>حفظ البيانات</button>
+</section>
+<section id="attendance" class="hidden">
+<h2>الحضور والغياب</h2>
+<p>سيتم تجهيز سجل الحضور والغياب.</p>
+</section>
+<section id="accounts" class="hidden">
+<h2>الحسابات</h2>
+<p>قسم الحسابات والرواتب.</p>
+</section>
+<section id="management" class="hidden">
+<h2>الإدارة</h2>
+<p>إدارة المنظومة والصلاحيات.</p>
+</section>
+<section id="reports" class="hidden">
+<h2>التقارير</h2>
+<p>تقارير العمال والحضور.</p>
+</section>
 </main>
-<footer>جميع الحقوق محفوظة - الشركة الدولية</footer>
+<script>
+function show(id){
+document.querySelectorAll('main section').forEach(s=>s.classList.add('hidden'));
+document.getElementById(id).classList.remove('hidden');
+}
+</script>
 </body>
 </html>
