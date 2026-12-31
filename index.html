@@ -1,75 +1,262 @@
 
-
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>منظومة الشركة الدولية</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>الشركة الدولية - قطاع الخدمات</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-body{font-family:Arial;background:#eef2f6;margin:0;color:#183047}
-header{background:#123b5d;color:white;padding:25px;text-align:center}
-main{padding:18px;max-width:700px;margin:auto}
-h2{color:#123b5d}
-.menu{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-button{background:#176b87;color:white;border:0;border-radius:10px;padding:20px 8px;font-size:16px;cursor:pointer}
-section{background:white;padding:18px;margin-top:18px;border-radius:12px}
-input{width:95%;padding:12px;margin:7px 0;border:1px solid #ccc;border-radius:7px}
+*{box-sizing:border-box}
+body{margin:0;background:#f1f4f8;font-family:Arial,sans-serif;color:#26364a}
+header{background:#123653;color:white;padding:22px;text-align:center}
+header h2{margin:0 0 8px}
+.container{max-width:1000px;margin:20px auto;padding:15px}
+.card{background:white;padding:20px;border-radius:12px;margin-bottom:16px;box-shadow:0 2px 10px #0000000d}
+input,select{width:100%;padding:12px;margin:7px 0 13px;border:1px solid #ccd5df;border-radius:7px;font-size:16px}
+button{background:#12618a;color:white;border:0;padding:12px 18px;border-radius:7px;font-size:15px;cursor:pointer;margin:4px}
+button.secondary{background:#52677a}
+button.danger{background:#a73535}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}
+.stat{background:#e8f1f8;padding:18px;border-radius:9px;text-align:center}
+.stat strong{display:block;font-size:25px;margin-top:8px}
 .hidden{display:none}
+table{width:100%;border-collapse:collapse;min-width:650px}
+th,td{padding:11px;border-bottom:1px solid #ddd;text-align:right}
+th{background:#e9f0f5}
+.table-wrap{overflow-x:auto}
+#message{padding:10px;color:#a12b2b}
 </style>
 </head>
 <body>
+
 <header>
 <h2>الشركة الدولية</h2>
-<h3>قطاع الخدمات</h3>
-<p>منظومة إدارة العمال والمشرفين</p>
+<div>قطاع الخدمات | نظام إدارة العمال</div>
 </header>
-<main>
-<h2>القائمة الرئيسية</h2>
-<div class="menu">
-<button onclick="show('workers')">تسجيل العمال</button>
-<button onclick="show('supervisors')">تسجيل المشرفين</button>
-<button onclick="show('attendance')">الحضور والغياب</button>
-<button onclick="show('accounts')">الحسابات</button>
-<button onclick="show('management')">الإدارة</button>
-<button onclick="show('reports')">التقارير</button>
+
+<div class="container">
+
+<section id="login" class="card">
+<h3>تسجيل دخول المدير</h3>
+<label>البريد الإلكتروني</label>
+<input id="email" type="email" placeholder="البريد الإلكتروني">
+<label>كلمة المرور</label>
+<input id="password" type="password" placeholder="كلمة المرور">
+<button onclick="loginUser()">دخول إلى المنظومة</button>
+<div id="message"></div>
+</section>
+
+<section id="app" class="hidden">
+<div class="card">
+<strong id="welcome">مرحباً بك في المنظومة</strong>
+<button class="danger" onclick="logoutUser()">تسجيل الخروج</button>
 </div>
-<section id="workers" class="hidden">
-<h2>تسجيل بيانات العامل</h2>
-<input placeholder="اسم العامل">
-<input placeholder="الرقم الوظيفي">
-<input placeholder="رقم الهاتف">
-<input placeholder="العنوان">
-<button>حفظ البيانات</button>
+
+<div class="grid">
+<div class="stat">إجمالي العمال<strong id="total">0</strong></div>
+<div class="stat">العمال النشطون<strong id="active">0</strong></div>
+</div>
+
+<div class="card">
+<h3>تسجيل عامل جديد</h3>
+<input id="employee_number" placeholder="الرقم الوظيفي">
+<input id="full_name" placeholder="اسم العامل بالكامل">
+<input id="phone" placeholder="رقم الهاتف">
+<input id="address" placeholder="العنوان">
+<input id="job_title" placeholder="المسمى الوظيفي">
+<select id="shift">
+<option value="">اختر الوردية</option>
+<option value="الأولى">الأولى</option>
+<option value="الثانية">الثانية</option>
+<option value="الثالثة">الثالثة</option>
+</select>
+<label>تاريخ التعيين</label>
+<input id="hire_date" type="date">
+<select id="status">
+<option value="نشط">نشط</option>
+<option value="غير نشط">غير نشط</option>
+</select>
+<button onclick="saveWorker()">حفظ العامل</button>
+<button class="secondary" onclick="clearForm()">مسح الحقول</button>
+<div id="formMessage"></div>
+</div>
+
+<div class="card">
+<h3>سجل العمال</h3>
+<input id="search" placeholder="ابحث بالاسم أو الرقم الوظيفي" oninput="renderWorkers()">
+<button onclick="loadWorkers()">تحديث البيانات</button>
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th>الرقم الوظيفي</th>
+<th>الاسم</th>
+<th>الهاتف</th>
+<th>الوظيفة</th>
+<th>الوردية</th>
+<th>الحالة</th>
+<th>الإجراء</th>
+</tr>
+</thead>
+<tbody id="workersList"></tbody>
+</table>
+</div>
+</div>
 </section>
-<section id="supervisors" class="hidden">
-<h2>تسجيل المشرفين</h2>
-<input placeholder="اسم المشرف">
-<input placeholder="الرقم الوظيفي">
-<button>حفظ البيانات</button>
-</section>
-<section id="attendance" class="hidden">
-<h2>الحضور والغياب</h2>
-<p>سيتم تجهيز سجل الحضور والغياب.</p>
-</section>
-<section id="accounts" class="hidden">
-<h2>الحسابات</h2>
-<p>قسم الحسابات والرواتب.</p>
-</section>
-<section id="management" class="hidden">
-<h2>الإدارة</h2>
-<p>إدارة المنظومة والصلاحيات.</p>
-</section>
-<section id="reports" class="hidden">
-<h2>التقارير</h2>
-<p>تقارير العمال والحضور.</p>
-</section>
-</main>
+</div>
+
 <script>
-function show(id){
-document.querySelectorAll('main section').forEach(s=>s.classList.add('hidden'));
-document.getElementById(id).classList.remove('hidden');
+const SUPABASE_URL = 'https://rrsmfmqfammrgqyruwln.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_9cSw3iIR89HG9chqwjayXA_KS1M-R2t';
+
+const db = window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+
+let workers = [];
+let editingId = null;
+
+function msg(text){
+ document.getElementById('message').textContent=text;
 }
+
+async function loginUser(){
+ const email=document.getElementById('email').value.trim();
+ const password=document.getElementById('password').value;
+ msg('جارٍ تسجيل الدخول...');
+ const {data,error}=await db.auth.signInWithPassword({email,password});
+ if(error){msg('تعذر الدخول: '+error.message);return;}
+ await checkSession();
+}
+
+async function checkSession(){
+ const {data:{session}}=await db.auth.getSession();
+ if(!session){
+  document.getElementById('login').classList.remove('hidden');
+  document.getElementById('app').classList.add('hidden');
+  return;
+ }
+ const {data:role,error}=await db.from('user_roles')
+  .select('full_name,role,is_active')
+  .eq('user_id',session.user.id)
+  .maybeSingle();
+
+ if(error || !role || role.role!=='admin' || role.is_active!==true){
+  await db.auth.signOut();
+  msg('هذا الحساب غير مصرح له بدخول المنظومة.');
+  return;
+ }
+
+ document.getElementById('login').classList.add('hidden');
+ document.getElementById('app').classList.remove('hidden');
+ document.getElementById('welcome').textContent='مرحباً '+role.full_name;
+ await loadWorkers();
+}
+
+async function logoutUser(){
+ await db.auth.signOut();
+ location.reload();
+}
+
+async function loadWorkers(){
+ const {data,error}=await db.from('Workers')
+  .select('*').order('id',{ascending:false});
+ if(error){
+  alert('خطأ في تحميل العمال: '+error.message);
+  return;
+ }
+ workers=data||[];
+ renderWorkers();
+ document.getElementById('total').textContent=workers.length;
+ document.getElementById('active').textContent=
+  workers.filter(w=>w.status==='نشط').length;
+}
+
+async function saveWorker(){
+ const number=document.getElementById('employee_number').value.trim();
+ const name=document.getElementById('full_name').value.trim();
+
+ if(!number || !name){
+  alert('يرجى إدخال الرقم الوظيفي واسم العامل');
+  return;
+ }
+
+ const record={
+  employee_number:number,
+  full_name:name,
+  phone:document.getElementById('phone').value.trim(),
+  address:document.getElementById('address').value.trim(),
+  job_title:document.getElementById('job_title').value.trim(),
+  shift:document.getElementById('shift').value,
+  hire_date:document.getElementById('hire_date').value||null,
+  status:document.getElementById('status').value
+ };
+
+ let result;
+ if(editingId){
+  result=await db.from('Workers').update(record).eq('id',editingId);
+ }else{
+  result=await db.from('Workers').insert(record);
+ }
+
+ if(result.error){
+  alert('لم يتم الحفظ: '+result.error.message);
+  return;
+ }
+
+ alert('تم حفظ بيانات العامل بنجاح');
+ clearForm();
+ await loadWorkers();
+}
+
+function renderWorkers(){
+ const term=document.getElementById('search').value.trim().toLowerCase();
+ const filtered=workers.filter(w=>
+  String(w.full_name||'').toLowerCase().includes(term) ||
+  String(w.employee_number||'').toLowerCase().includes(term)
+ );
+ document.getElementById('workersList').innerHTML=filtered.map(w=>`
+ <tr>
+ <td>${escapeHTML(w.employee_number)}</td>
+ <td>${escapeHTML(w.full_name)}</td>
+ <td>${escapeHTML(w.phone)}</td>
+ <td>${escapeHTML(w.job_title)}</td>
+ <td>${escapeHTML(w.shift)}</td>
+ <td>${escapeHTML(w.status)}</td>
+ <td><button onclick="editWorker('${w.id}')">تعديل</button></td>
+ </tr>`).join('');
+}
+
+function escapeHTML(value){
+ return String(value??'').replace(/[&<>"']/g,c=>({
+ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+ })[c]);
+}
+
+function editWorker(id){
+ const w=workers.find(x=>String(x.id)===String(id));
+ if(!w)return;
+ editingId=w.id;
+ ['employee_number','full_name','phone','address','job_title',
+  'shift','hire_date','status'].forEach(k=>{
+  document.getElementById(k).value=w[k]??'';
+ });
+ window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function clearForm(){
+ editingId=null;
+ ['employee_number','full_name','phone','address','job_title',
+  'shift','hire_date'].forEach(k=>{
+  document.getElementById(k).value='';
+ });
+ document.getElementById('status').value='نشط';
+}
+
+db.auth.onAuthStateChange(()=>{
+ setTimeout(checkSession,0);
+});
+
+checkSession();
 </script>
 </body>
 </html>
