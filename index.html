@@ -1,3 +1,4 @@
+
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head>
@@ -56,19 +57,15 @@ header{padding:15px}
 
 <section id="loginSection" class="card">
   <h3>تسجيل الدخول</h3>
-
   <label>اسم المستخدم</label>
   <input id="username" type="text" placeholder="اكتب اسم المستخدم">
-
   <label>كلمة المرور</label>
   <input id="password" type="password" placeholder="اكتب كلمة المرور">
-
   <button onclick="loginUser()">دخول المنظومة</button>
   <p id="loginMsg" class="note"></p>
 </section>
 
 <section id="appSection" class="hidden">
-
   <div class="card">
     <h3 id="welcome">مرحباً بك في المنظومة</h3>
     <button class="danger" onclick="logoutUser()">تسجيل الخروج</button>
@@ -84,7 +81,8 @@ header{padding:15px}
     <button onclick="showPanel('reports',this)">التقارير</button>
     <button onclick="showPanel('users',this)">المستخدمون</button>
   </div>
-  <!-- الصفحة الرئيسية -->
+
+<!-- الصفحة الرئيسية -->
 <section id="dashboard" class="panel active">
   <div class="card">
     <h3>لوحة التحكم الرئيسية</h3>
@@ -101,7 +99,6 @@ header{padding:15px}
 <section id="workers" class="panel">
   <div class="card">
     <h3>تسجيل عامل جديد</h3>
-
     <input type="hidden" id="workerId">
 
     <div class="formgrid">
@@ -109,22 +106,33 @@ header{padding:15px}
         <label>الرقم الوظيفي</label>
         <input id="employee_number" placeholder="الرقم الوظيفي">
       </div>
+
       <div>
         <label>اسم العامل</label>
         <input id="full_name" placeholder="اسم العامل بالكامل">
       </div>
+
+      <div>
+        <label>الرقم القومي</label>
+        <input id="national_id" type="text" inputmode="numeric"
+          maxlength="14" placeholder="أدخل الرقم القومي المكون من 14 رقمًا">
+      </div>
+
       <div>
         <label>رقم الهاتف</label>
         <input id="phone" placeholder="رقم الهاتف">
       </div>
+
       <div>
         <label>العنوان</label>
         <input id="address" placeholder="العنوان">
       </div>
+
       <div>
         <label>الوظيفة</label>
         <input id="job_title" placeholder="المسمى الوظيفي">
       </div>
+
       <div>
         <label>الوردية</label>
         <select id="worker_shift">
@@ -134,10 +142,12 @@ header{padding:15px}
           <option value="الثالثة">الثالثة</option>
         </select>
       </div>
+
       <div>
         <label>تاريخ التعيين</label>
         <input id="hire_date" type="date">
       </div>
+
       <div>
         <label>حالة العامل</label>
         <select id="worker_status">
@@ -156,15 +166,17 @@ header{padding:15px}
 
   <div class="card">
     <h3>بيانات العاملين</h3>
-    <input id="workerSearch" placeholder="ابحث باسم العامل أو الرقم الوظيفي"
+    <input id="workerSearch"
+      placeholder="ابحث باسم العامل أو الرقم القومي"
       oninput="renderWorkers()">
 
     <div class="tablewrap">
       <table>
         <thead>
           <tr>
-            <th>الرقم</th>
+            <th>الرقم الوظيفي</th>
             <th>الاسم</th>
+            <th>الرقم القومي</th>
             <th>الهاتف</th>
             <th>الوظيفة</th>
             <th>الوردية</th>
@@ -173,23 +185,22 @@ header{padding:15px}
           </tr>
         </thead>
         <tbody id="workersTable">
-          <tr><td colspan="7">سيتم تحميل بيانات العمال بعد تسجيل الدخول</td></tr>
+          <tr><td colspan="8">سيتم تحميل بيانات العمال بعد تسجيل الدخول</td></tr>
         </tbody>
       </table>
     </div>
   </div>
 </section>
+
 <!-- الحضور والانصراف -->
 <section id="attendance" class="panel">
   <div class="card">
     <h3>تسجيل الحضور والانصراف</h3>
-
     <div class="formgrid">
       <div>
         <label>تاريخ التسجيل</label>
         <input type="date" id="attendanceDate">
       </div>
-
       <div>
         <label>اختيار الوردية</label>
         <select id="attendanceShift">
@@ -199,13 +210,11 @@ header{padding:15px}
           <option value="الثالثة">الثالثة</option>
         </select>
       </div>
-
       <div>
         <label>بحث عن عامل</label>
         <input id="attendanceSearch" placeholder="اكتب اسم العامل أو رقمه">
       </div>
     </div>
-
     <button onclick="loadAttendance()">عرض العمال</button>
     <p id="attendanceMsg" class="note"></p>
   </div>
@@ -232,11 +241,11 @@ header{padding:15px}
     </div>
   </div>
 </section>
+
 <!-- الإجازات والراحات -->
 <section id="leaves" class="panel">
   <div class="card">
     <h3>تسجيل إجازة أو راحة لعامل</h3>
-
     <div class="formgrid">
       <div>
         <label>اختيار العامل</label>
@@ -244,7 +253,6 @@ header{padding:15px}
           <option value="">اختر العامل</option>
         </select>
       </div>
-
       <div>
         <label>نوع الإجازة</label>
         <select id="leaveType">
@@ -255,23 +263,19 @@ header{padding:15px}
           <option value="غياب">غياب</option>
         </select>
       </div>
-
       <div>
         <label>من تاريخ</label>
         <input type="date" id="leaveStart">
       </div>
-
       <div>
         <label>إلى تاريخ</label>
         <input type="date" id="leaveEnd">
       </div>
-
       <div>
         <label>ملاحظات</label>
         <input id="leaveNotes" placeholder="اكتب الملاحظات">
       </div>
     </div>
-
     <button onclick="saveLeave()">حفظ الإجازة أو الراحة</button>
     <p id="leaveMsg" class="note"></p>
   </div>
@@ -296,11 +300,11 @@ header{padding:15px}
     </div>
   </div>
 </section>
+
 <!-- تنظيم الورديات -->
 <section id="shifts" class="panel">
   <div class="card">
     <h3>توزيع العمال على الورديات</h3>
-
     <div class="formgrid">
       <div>
         <label>اختيار العامل</label>
@@ -308,7 +312,6 @@ header{padding:15px}
           <option value="">اختر العامل</option>
         </select>
       </div>
-
       <div>
         <label>الوردية</label>
         <select id="shiftName">
@@ -317,30 +320,25 @@ header{padding:15px}
           <option value="الثالثة">الوردية الثالثة</option>
         </select>
       </div>
-
       <div>
         <label>تاريخ الوردية</label>
         <input type="date" id="shiftDate">
       </div>
-
       <div>
         <label>يوم الراحة</label>
         <input type="date" id="shiftRest">
       </div>
-
       <div>
         <label>ملاحظات</label>
         <input id="shiftNotes" placeholder="ملاحظات">
       </div>
     </div>
-
     <button onclick="saveShift()">حفظ توزيع الوردية</button>
     <p id="shiftMsg" class="note"></p>
   </div>
 
   <div class="card">
     <h3>كشف توزيع الورديات</h3>
-
     <div class="tablewrap">
       <table>
         <thead>
@@ -359,6 +357,7 @@ header{padding:15px}
     </div>
   </div>
 </section>
+
 <!-- الرواتب والمستحقات -->
 <section id="payroll" class="panel">
   <div class="card">
@@ -426,6 +425,7 @@ header{padding:15px}
     </div>
   </div>
 </section>
+
 <!-- التقارير -->
 <section id="reports" class="panel">
   <div class="card">
@@ -477,6 +477,7 @@ header{padding:15px}
     </div>
   </div>
 </section>
+
 <!-- إدارة المستخدمين والصلاحيات -->
 <section id="users" class="panel">
   <div class="card">
@@ -539,6 +540,7 @@ header{padding:15px}
     </div>
   </div>
 </section>
+
 <script>
 const SUPABASE_URL='https://rrsmfmqfammrgqyruwln.supabase.co';
 const SUPABASE_KEY='sb_publishable_9cSw3iIR89HG9chqwjayXA_KS1M-R2t';
@@ -672,13 +674,14 @@ function renderWorkers(){
   const term=val('workerSearch').toLowerCase();
   const list=workers.filter(w=>
     String(w.full_name||'').toLowerCase().includes(term)||
-    String(w.employee_number||'').toLowerCase().includes(term)
+    String(w.national_id||'').includes(term)
   );
 
   $('workersTable').innerHTML=list.map(w=>`
     <tr>
       <td>${safe(w.employee_number)}</td>
       <td>${safe(w.full_name)}</td>
+      <td>${safe(w.national_id)}</td>
       <td>${safe(w.phone)}</td>
       <td>${safe(w.job_title)}</td>
       <td>${safe(w.shift)}</td>
@@ -688,30 +691,37 @@ function renderWorkers(){
         <button class="danger" onclick="deleteWorker(${Number(w.id)})">حذف</button>
       </td>
     </tr>
-  `).join('')||'<tr><td colspan="7">لا توجد نتائج</td></tr>';
+  `).join('')||'<tr><td colspan="8">لا توجد نتائج</td></tr>';
 }
 
 async function saveWorker(){
   if(!['admin','hr'].includes(currentRole)){
-    message('workerMsg','ليس لديك صلاحية إضافة أو تعديل العمال');
+    message('workerMsg','ليس لديك صلاحية');
     return;
   }
 
   const number=val('employee_number');
   const name=val('full_name');
+  const nationalId=val('national_id');
+
   if(!number||!name){
-    message('workerMsg','اكتب الرقم الوظيفي واسم العامل');
+    message('workerMsg','أدخل الرقم الوظيفي والاسم');
+    return;
+  }
+
+  if(nationalId && !/^\d{14}$/.test(nationalId)){
+    message('workerMsg','الرقم القومي يجب أن يتكون من 14 رقمًا');
     return;
   }
 
   const record={
     employee_number:number,
     full_name:name,
+    national_id:nationalId,
     phone:val('phone'),
     address:val('address'),
     job_title:val('job_title'),
     shift:val('worker_shift'),
-    hire_date:val('hire_date')||null,
     status:val('worker_status')||'نشط'
   };
 
@@ -723,8 +733,9 @@ async function saveWorker(){
     message('workerMsg','خطأ الحفظ: '+result.error.message);
     return;
   }
+
   clearWorkerForm();
-  message('workerMsg','تم حفظ بيانات العامل بنجاح',true);
+  message('workerMsg','تم حفظ العامل بنجاح',true);
   await loadWorkers();
 }
 
@@ -732,22 +743,27 @@ function editWorker(id){
   if(!['admin','hr'].includes(currentRole))return;
   const w=workers.find(x=>Number(x.id)===Number(id));
   if(!w)return;
+
   editingId=w.id;
   $('employee_number').value=w.employee_number||'';
   $('full_name').value=w.full_name||'';
+  $('national_id').value=w.national_id||'';
   $('phone').value=w.phone||'';
   $('address').value=w.address||'';
   $('job_title').value=w.job_title||'';
   $('worker_shift').value=w.shift||'';
   $('hire_date').value=w.hire_date||'';
   $('worker_status').value=w.status||'نشط';
+
   window.scrollTo({top:0,behavior:'smooth'});
 }
 
 function clearWorkerForm(){
   editingId=null;
-  ['workerId','employee_number','full_name','phone','address',
-   'job_title','hire_date'].forEach(id=>{if($(id))$(id).value='';});
+  ['workerId','employee_number','full_name','national_id',
+   'phone','address','job_title','hire_date']
+   .forEach(id=>{if($(id))$(id).value='';});
+
   $('worker_shift').value='';
   $('worker_status').value='نشط';
 }
@@ -757,13 +773,16 @@ async function deleteWorker(id){
     message('workerMsg','الحذف متاح للمدير فقط');
     return;
   }
+
   const w=workers.find(x=>Number(x.id)===Number(id));
   if(!w||!confirm('هل تريد حذف العامل '+w.full_name+'؟'))return;
+
   const {error}=await db.from('Workers').delete().eq('id',id);
   if(error){
     message('workerMsg','خطأ الحذف: '+error.message);
     return;
   }
+
   message('workerMsg','تم الحذف',true);
   await loadWorkers();
 }
@@ -773,8 +792,10 @@ function fillWorkerSelects(){
     const el=$(id);
     if(!el)return;
     const old=el.value;
+
     el.innerHTML='<option value="">اختر العامل</option>'+
       workers.map(w=>`<option value="${Number(w.id)}">${safe(w.full_name)} - ${safe(w.employee_number)}</option>`).join('');
+
     el.value=old;
   });
 }
@@ -786,6 +807,7 @@ async function loadAttendance(){
 
   const {data:records,error}=await db.from('worker_attendance')
     .select('*').eq('work_date',date);
+
   if(error){
     message('attendanceMsg','خطأ تحميل الحضور: '+error.message);
     return;
@@ -796,6 +818,7 @@ async function loadAttendance(){
 
   const shift=val('attendanceShift');
   const term=val('attendanceSearch').toLowerCase();
+
   const list=workers.filter(w=>
     (!shift||w.shift===shift)&&
     (!term||String(w.full_name||'').toLowerCase().includes(term)||
@@ -822,6 +845,7 @@ async function loadAttendance(){
 
 async function saveOneAttendance(button){
   const row=button.closest('tr');
+
   const record={
     worker_id:Number(row.dataset.workerId),
     work_date:val('attendanceDate')||today(),
@@ -831,37 +855,47 @@ async function saveOneAttendance(button){
     check_out:row.querySelector('.att-out').value||null,
     notes:row.querySelector('.att-notes').value
   };
+
   const {error}=await db.from('worker_attendance')
     .upsert(record,{onConflict:'worker_id,work_date'});
+
   if(error){
     message('attendanceMsg','خطأ الحفظ: '+error.message);
     return;
   }
+
   message('attendanceMsg','تم حفظ سجل العامل',true);
 }
 
 async function loadDashboard(){
   if(!workers.length)await loadWorkers();
+
   const {data,error}=await db.from('worker_attendance')
     .select('status').eq('work_date',today());
+
   if(error)return;
+
   const rows=data||[];
   $('todayPresent').textContent=rows.filter(x=>x.status==='حاضر').length;
   $('todayAbsent').textContent=rows.filter(x=>x.status==='غائب').length;
   $('todayLeave').textContent=rows.filter(x=>x.status==='إجازة').length;
 }
-  async function saveLeave(){
+
+async function saveLeave(){
   if(!['admin','hr','supervisor'].includes(currentRole)){
     message('leaveMsg','ليس لديك صلاحية');
     return;
   }
+
   const worker_id=Number(val('leaveWorker'));
   const start_date=val('leaveStart');
   const end_date=val('leaveEnd');
+
   if(!worker_id||!start_date||!end_date||end_date<start_date){
     message('leaveMsg','اختر العامل وتأكد من التواريخ');
     return;
   }
+
   const {error}=await db.from('worker_leaves').insert({
     worker_id,
     leave_type:val('leaveType'),
@@ -870,10 +904,12 @@ async function loadDashboard(){
     status:'قيد المراجعة',
     notes:val('leaveNotes')
   });
+
   if(error){
     message('leaveMsg','خطأ الحفظ: '+error.message);
     return;
   }
+
   message('leaveMsg','تم تسجيل الإجازة بنجاح',true);
   await loadLeaves();
 }
@@ -881,10 +917,12 @@ async function loadDashboard(){
 async function loadLeaves(){
   const {data,error}=await db.from('worker_leaves')
     .select('*').order('start_date',{ascending:false});
+
   if(error){
     message('leaveMsg','خطأ التحميل: '+error.message);
     return;
   }
+
   $('leavesTable').innerHTML=(data||[]).map(r=>{
     const w=workers.find(x=>Number(x.id)===Number(r.worker_id));
     return `<tr>
@@ -902,24 +940,30 @@ async function saveShift(){
     message('shiftMsg','ليس لديك صلاحية');
     return;
   }
+
   const worker_id=Number(val('shiftWorker'));
   const shift_date=val('shiftDate');
+
   if(!worker_id||!shift_date){
     message('shiftMsg','اختر العامل وتاريخ الوردية');
     return;
   }
+
   const rest=val('shiftRest');
   const notes=val('shiftNotes')+(rest?' | يوم الراحة: '+rest:'');
+
   const {error}=await db.from('worker_shifts').upsert({
     worker_id,
     shift_name:val('shiftName'),
     shift_date,
     notes
   },{onConflict:'worker_id,shift_date'});
+
   if(error){
     message('shiftMsg','خطأ الحفظ: '+error.message);
     return;
   }
+
   message('shiftMsg','تم حفظ الوردية بنجاح',true);
   await loadShifts();
 }
@@ -927,13 +971,16 @@ async function saveShift(){
 async function loadShifts(){
   const {data,error}=await db.from('worker_shifts')
     .select('*').order('shift_date',{ascending:false});
+
   if(error){
     message('shiftMsg','خطأ التحميل: '+error.message);
     return;
   }
+
   $('shiftsTable').innerHTML=(data||[]).map(r=>{
     const w=workers.find(x=>Number(x.id)===Number(r.worker_id));
     const rest=(r.notes||'').split('يوم الراحة:')[1]||'';
+
     return `<tr>
       <td>${safe(w?.full_name||'')}</td>
       <td>${safe(r.shift_name)}</td>
@@ -956,16 +1003,20 @@ async function savePayroll(){
     message('payMsg','ليس لديك صلاحية الرواتب');
     return;
   }
+
   const worker_id=Number(val('payWorker'));
   const month=val('payMonth');
   const basic=Number(val('basicSalary'));
   const additions=Number(val('additions'))||0;
   const deductions=Number(val('deductions'))||0;
+
   if(!worker_id||!month||basic<0||!Number.isFinite(basic)){
     message('payMsg','أدخل العامل والشهر والراتب الأساسي');
     return;
   }
+
   const net=basic+additions-deductions;
+
   const {error}=await db.from('worker_payroll').upsert({
     worker_id,
     payroll_month:month+'-01',
@@ -974,10 +1025,12 @@ async function savePayroll(){
     deductions,
     net_salary:net
   },{onConflict:'worker_id,payroll_month'});
+
   if(error){
     message('payMsg','خطأ الحفظ: '+error.message);
     return;
   }
+
   $('netSalary').value=net;
   message('payMsg','تم حفظ مستحقات العامل',true);
   await loadPayroll();
@@ -986,12 +1039,15 @@ async function savePayroll(){
 async function loadPayroll(){
   const {data,error}=await db.from('worker_payroll')
     .select('*').order('payroll_month',{ascending:false});
+
   if(error){
     message('payMsg','خطأ التحميل: '+error.message);
     return;
   }
+
   $('payrollTable').innerHTML=(data||[]).map(r=>{
     const w=workers.find(x=>Number(x.id)===Number(r.worker_id));
+
     return `<tr>
       <td>${safe(w?.full_name||'')}</td>
       <td>${safe(r.payroll_month)}</td>
@@ -1005,17 +1061,21 @@ async function loadPayroll(){
 
 async function generateReport(){
   const month=val('reportMonth');
+
   if(!month){
     alert('اختر الشهر');
     return;
   }
+
   const start=month+'-01';
   const end=new Date(Number(month.slice(0,4)),Number(month.slice(5,7)),0)
     .toISOString().slice(0,10);
 
   let query=db.from('worker_attendance').select('*')
     .gte('work_date',start).lte('work_date',end);
+
   const {data,error}=await query;
+
   if(error){
     alert('خطأ التقرير: '+error.message);
     return;
@@ -1024,6 +1084,7 @@ async function generateReport(){
   const rows=(data||[]).filter(r=>
     !val('reportShift')||r.shift===val('reportShift')
   );
+
   const counts={حاضر:0,غائب:0,إجازة:0,راحة:0};
   rows.forEach(r=>counts[r.status]=(counts[r.status]||0)+1);
 
@@ -1035,7 +1096,9 @@ async function generateReport(){
   $('reportTable').innerHTML=workers.map(w=>{
     const mine=rows.filter(r=>Number(r.worker_id)===Number(w.id));
     const count=s=>mine.filter(r=>r.status===s).length;
+
     if(!mine.length)return '';
+
     return `<tr>
       <td>${safe(w.full_name)}</td>
       <td>${safe(w.shift)}</td>
@@ -1052,13 +1115,16 @@ async function loadUsers(){
     message('usersMsg','عرض المستخدمين متاح للمدير فقط');
     return;
   }
+
   const {data,error}=await db.from('user_roles')
     .select('full_name,username,Email,role,is_active')
     .order('id');
+
   if(error){
     message('usersMsg','خطأ تحميل المستخدمين: '+error.message);
     return;
   }
+
   $('usersTable').innerHTML=(data||[]).map(u=>`
     <tr>
       <td>${safe(u.full_name)}</td>
@@ -1068,40 +1134,8 @@ async function loadUsers(){
       <td>${u.is_active?'نشط':'موقوف'}</td>
     </tr>
   `).join('')||'<tr><td colspan="5">لا يوجد مستخدمون</td></tr>';
-  message('usersMsg','تم تحميل المستخدمين',true);
-}
 
-/* توافق تاريخ التعيين مع نوع العمود الحالي في قاعدة البيانات */
-async function saveWorker(){
-  if(!['admin','hr'].includes(currentRole)){
-    message('workerMsg','ليس لديك صلاحية');
-    return;
-  }
-  const number=val('employee_number');
-  const name=val('full_name');
-  if(!number||!name){
-    message('workerMsg','أدخل الرقم الوظيفي والاسم');
-    return;
-  }
-  const record={
-    employee_number:number,
-    full_name:name,
-    phone:val('phone'),
-    address:val('address'),
-    job_title:val('job_title'),
-    shift:val('worker_shift'),
-    status:val('worker_status')||'نشط'
-  };
-  const result=editingId
-    ?await db.from('Workers').update(record).eq('id',editingId)
-    :await db.from('Workers').insert(record);
-  if(result.error){
-    message('workerMsg','خطأ الحفظ: '+result.error.message);
-    return;
-  }
-  clearWorkerForm();
-  message('workerMsg','تم حفظ العامل بنجاح',true);
-  await loadWorkers();
+  message('usersMsg','تم تحميل المستخدمين',true);
 }
 
 db.auth.onAuthStateChange((event)=>{
