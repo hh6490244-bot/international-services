@@ -347,6 +347,117 @@ alert('تم حذف العامل بنجاح');
 await loadWorkers();
 }
 
+function attendanceMsg(t){
+document.getElementById('attendanceMessage').textContent=t;
+}
+
+async function loadAttendanceWorkers(){
+const dateInput=document.getElementById('attendanceDate');
+
+if(!dateInput.value){
+const d=new Date();
+dateInput.value=
+d.getFullYear()+'-'+
+String(d.getMonth()+1).padStart(2,'0')+'-'+
+String(d.getDate()).padStart(2,'0');
+}
+
+const workDate=dateInput.value;
+
+if(!workers.length){
+attendanceMsg('لا يوجد عمال لعرضهم');
+return;
+}
+
+attendanceMsg('جارٍ تحميل بيانات الحضور...');
+
+const {data:records,error}=await db
+.from('worker_attendance')
+.select('*')
+.eq('work_date',workDate);
+
+if(error){
+attendanceMsg('خطأ تحميل الحضور: '+error.message);
+return;
+}
+
+const saved={};
+(records||[]).forEach(r=>{
+saved[r.worker_id]=r;
+});
+
+document.getElementById('attendanceTotal').textContent=workers.length;
+document.getElementById('attendanceSaved').textContent=(records||[]).length;
+
+document.getElementById('attendanceList').innerHTML=
+workers.map(w=>{
+const r=saved[w.id]||{};
+return `
+<tr data-worker-id="${Number(w.id)}">
+<td>${escapeHTML(w.employee_number)}</td>
+<td>${escapeHTML(w.full_name)}</td>
+<td>
+<select class="att-shift">
+<option ${((r.shift||w.shift)==='الأولى')?'selected':''}>الأولى</option>
+<option ${((r.shift||w.shift)==='الثانية')?'selected':''}>الثانية</option>
+<option ${((r.shift||w.shift)==='الثالثة')?'selected':''}>الثالثة</option>
+</select>
+</td>
+<td>
+<select class="att-status">
+<option value="حاضر" ${(r.status||'حاضر')==='حاضر'?'selected':''}>حاضر</option>
+<option value="غائب" ${r.status==='غائب'?'selected':''}>غائب</option>
+<option value="إجازة" ${r.status==='إجازة'?'selected':''}>إجازة</option>
+<option value="راحة" ${r.status==='راحة'?'selected':''}>راحة</option>
+</select>
+</td>
+<td><input type="time" class="att-in" value="${r.check_in||''}"></td>
+<td><input type="time" class="att-out" value="${r.check_out||''}"></td>
+</tr>`;
+}).join('');
+
+attendanceMsg('تم عرض العمال وبيانات الحضور');
+}
+
+async function saveDailyAttendance(){
+const workDate=document.getElementById('attendanceDate').value;
+
+if(!workDate){
+attendanceMsg('اختر تاريخ الحضور أولاً');
+return;
+}
+
+const rows=[...document.querySelectorAll('#attendanceList tr')];
+
+if(!rows.length){
+attendanceMsg('اضغط عرض العمال أولاً');
+return;
+}
+
+const records=rows.map(row=>({
+worker_id:Number(row.dataset.workerId),
+work_date:workDate,
+shift:row.querySelector('.att-shift').value,
+status:row.querySelector('.att-status').value,
+check_in:row.querySelector('.att-in').value||null,
+check_out:row.querySelector('.att-out').value||null
+}));
+
+attendanceMsg('جارٍ حفظ الحضور...');
+
+const {error}=await db
+.from('worker_attendance')
+.upsert(records,{onConflict:'worker_id,work_date'});
+
+if(error){
+attendanceMsg('خطأ الحفظ: '+error.message);
+return;
+}
+
+document.getElementById('attendanceSaved').textContent=records.length;
+attendanceMsg('تم حفظ الحضور اليومي بنجاح');
+}
+
 function editWorker(id){
 const w=workers.find(x=>Number(x.id)===Number(id));
 if(!w)return;
