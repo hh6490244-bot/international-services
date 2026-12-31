@@ -21,15 +21,18 @@ button{background:#12618a;color:white;border:0;padding:12px 18px;border-radius:7
 table{width:100%;border-collapse:collapse;min-width:600px}
 th,td{padding:10px;border-bottom:1px solid #ddd;text-align:right}
 .table-wrap{overflow-x:auto}
-#message,#formMessage{margin-top:10px;color:#b3261e}
+#message,#formMessage,#attendanceMessage{margin-top:10px;color:#b3261e}
 </style>
 </head>
 <body>
+
 <header>
 <h2>الشركة الدولية</h2>
 <div>قطاع الخدمات | نظام إدارة العمال</div>
 </header>
+
 <div class="container">
+
 <section id="login" class="card">
 <h3>تسجيل دخول المدير</h3>
 <label>اسم المستخدم</label>
@@ -39,59 +42,77 @@ th,td{padding:10px;border-bottom:1px solid #ddd;text-align:right}
 <button id="loginButton" onclick="loginUser()">دخول</button>
 <div id="message"></div>
 </section>
+
 <section id="app" class="hidden">
+
 <div class="card">
 <strong id="welcome">مرحباً بك</strong>
 <button onclick="logoutUser()">خروج</button>
 </div>
+
 <div class="grid">
 <div class="stat">إجمالي العمال<strong id="total">0</strong></div>
 <div class="stat">العمال النشطون<strong id="active">0</strong></div>
 </div>
+
 <div class="card">
 <h3>تسجيل عامل جديد</h3>
+<label>الرقم الوظيفي</label>
 <input id="employee_number" placeholder="الرقم الوظيفي">
+<label>اسم العامل بالكامل</label>
 <input id="full_name" placeholder="اسم العامل بالكامل">
+<label>رقم الهاتف</label>
 <input id="phone" placeholder="رقم الهاتف">
+<label>العنوان</label>
 <input id="address" placeholder="العنوان">
+<label>المسمى الوظيفي</label>
 <input id="job_title" placeholder="المسمى الوظيفي">
+
+<label>الوردية</label>
 <select id="shift">
 <option value="">اختر الوردية</option>
 <option>الأولى</option>
 <option>الثانية</option>
 <option>الثالثة</option>
 </select>
+
+<label>الحالة</label>
 <select id="status">
 <option value="نشط">نشط</option>
 <option value="غير نشط">غير نشط</option>
 </select>
+
 <button onclick="saveWorker()">حفظ العامل</button>
 <button onclick="clearForm()">مسح الحقول</button>
 <div id="formMessage"></div>
 </div>
+
 <div class="card">
 <h3>سجل العمال</h3>
 <input id="search" placeholder="ابحث بالاسم أو الرقم الوظيفي" oninput="renderWorkers()">
 <button onclick="loadWorkers()">تحديث البيانات</button>
 <div class="table-wrap">
 <table>
-<thead><tr>
-<th>الرقم</th><th>الاسم</th><th>الهاتف</th>
-<th>الوظيفة</th><th>الوردية</th><th>الحالة</th><th>الإجراءات</th>
-</tr></thead>
+<thead>
+<tr>
+<th>الرقم</th>
+<th>الاسم</th>
+<th>الهاتف</th>
+<th>الوظيفة</th>
+<th>الوردية</th>
+<th>الحالة</th>
+<th>الإجراءات</th>
+</tr>
+</thead>
 <tbody id="workersList"></tbody>
-<
 </table>
 </div>
 </div>
 
-<!-- بداية قسم الحضور اليومي -->
 <div class="card" id="attendanceSection">
 <h3>الحضور والانصراف اليومي</h3>
-
 <label>تاريخ الحضور</label>
 <input type="date" id="attendanceDate">
-
 <button onclick="loadAttendanceWorkers()">عرض العمال</button>
 
 <div class="grid">
@@ -118,13 +139,11 @@ th,td{padding:10px;border-bottom:1px solid #ddd;text-align:right}
 <button onclick="saveDailyAttendance()">حفظ الحضور اليومي</button>
 <div id="attendanceMessage"></div>
 </div>
-<!-- نهاية قسم الحضور -->
 
 </section>
 </div>
-<script>
->
 
+<script>
 const SUPABASE_URL='https://rrsmfmqfammrgqyruwln.supabase.co';
 const SUPABASE_KEY='sb_publishable_9cSw3iIR89HG9chqwjayXA_KS1M-R2t';
 
@@ -328,15 +347,9 @@ async function deleteWorker(id){
 const w=workers.find(x=>Number(x.id)===Number(id));
 if(!w)return;
 
-const confirmDelete=confirm(
-'هل أنت متأكد من حذف العامل: '+w.full_name+' ؟'
-);
+if(!confirm('هل أنت متأكد من حذف العامل: '+w.full_name+' ؟'))return;
 
-if(!confirmDelete)return;
-
-const {error}=await db.from('Workers')
-.delete()
-.eq('id',id);
+const {error}=await db.from('Workers').delete().eq('id',id);
 
 if(error){
 alert('خطأ الحذف: '+error.message);
@@ -345,6 +358,33 @@ return;
 
 alert('تم حذف العامل بنجاح');
 await loadWorkers();
+}
+
+function editWorker(id){
+const w=workers.find(x=>Number(x.id)===Number(id));
+if(!w)return;
+
+editingId=w.id;
+
+['employee_number','full_name','phone','address',
+'job_title','shift','status'].forEach(k=>{
+document.getElementById(k).value=w[k]??'';
+});
+
+formMsg('تعديل بيانات العامل');
+window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function clearForm(){
+editingId=null;
+
+['employee_number','full_name','phone','address',
+'job_title','shift'].forEach(k=>{
+document.getElementById(k).value='';
+});
+
+document.getElementById('status').value='نشط';
+formMsg('');
 }
 
 function attendanceMsg(t){
@@ -362,13 +402,12 @@ String(d.getMonth()+1).padStart(2,'0')+'-'+
 String(d.getDate()).padStart(2,'0');
 }
 
-const workDate=dateInput.value;
-
 if(!workers.length){
 attendanceMsg('لا يوجد عمال لعرضهم');
 return;
 }
 
+const workDate=dateInput.value;
 attendanceMsg('جارٍ تحميل بيانات الحضور...');
 
 const {data:records,error}=await db
@@ -456,33 +495,6 @@ return;
 
 document.getElementById('attendanceSaved').textContent=records.length;
 attendanceMsg('تم حفظ الحضور اليومي بنجاح');
-}
-
-function editWorker(id){
-const w=workers.find(x=>Number(x.id)===Number(id));
-if(!w)return;
-
-editingId=w.id;
-
-['employee_number','full_name','phone','address',
-'job_title','shift','status'].forEach(k=>{
-document.getElementById(k).value=w[k]??'';
-});
-
-formMsg('تعديل بيانات العامل');
-window.scrollTo({top:0,behavior:'smooth'});
-}
-
-function clearForm(){
-editingId=null;
-
-['employee_number','full_name','phone','address',
-'job_title','shift'].forEach(k=>{
-document.getElementById(k).value='';
-});
-
-document.getElementById('status').value='نشط';
-formMsg('');
 }
 
 db.auth.onAuthStateChange((event,session)=>{
