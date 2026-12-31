@@ -80,12 +80,50 @@ th,td{padding:10px;border-bottom:1px solid #ddd;text-align:right}
 <th>الوظيفة</th><th>الوردية</th><th>الحالة</th><th>الإجراءات</th>
 </tr></thead>
 <tbody id="workersList"></tbody>
+<
 </table>
 </div>
 </div>
+
+<!-- بداية قسم الحضور اليومي -->
+<div class="card" id="attendanceSection">
+<h3>الحضور والانصراف اليومي</h3>
+
+<label>تاريخ الحضور</label>
+<input type="date" id="attendanceDate">
+
+<button onclick="loadAttendanceWorkers()">عرض العمال</button>
+
+<div class="grid">
+<div class="stat">إجمالي العمال<strong id="attendanceTotal">0</strong></div>
+<div class="stat">تم التسجيل<strong id="attendanceSaved">0</strong></div>
+</div>
+
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th>الرقم الوظيفي</th>
+<th>اسم العامل</th>
+<th>الوردية</th>
+<th>الحالة</th>
+<th>الحضور</th>
+<th>الانصراف</th>
+</tr>
+</thead>
+<tbody id="attendanceList"></tbody>
+</table>
+</div>
+
+<button onclick="saveDailyAttendance()">حفظ الحضور اليومي</button>
+<div id="attendanceMessage"></div>
+</div>
+<!-- نهاية قسم الحضور -->
+
 </section>
 </div>
 <script>
+>
 
 const SUPABASE_URL='https://rrsmfmqfammrgqyruwln.supabase.co';
 const SUPABASE_KEY='sb_publishable_9cSw3iIR89HG9chqwjayXA_KS1M-R2t';
