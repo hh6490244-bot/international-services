@@ -8,56 +8,44 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#f1f4f8;font-family:Arial,sans-serif;color:#26364a}
+body{margin:0;background:#f1f4f8;font-family:Arial;color:#26364a}
 header{background:#123653;color:white;padding:22px;text-align:center}
-header h2{margin:0 0 8px}
 .container{max-width:1000px;margin:20px auto;padding:15px}
-.card{background:white;padding:20px;border-radius:12px;margin-bottom:16px;box-shadow:0 2px 10px #0000000d}
+.card{background:white;padding:20px;border-radius:12px;margin-bottom:16px}
 input,select{width:100%;padding:12px;margin:7px 0 13px;border:1px solid #ccd5df;border-radius:7px;font-size:16px}
-button{background:#12618a;color:white;border:0;padding:12px 18px;border-radius:7px;font-size:15px;cursor:pointer;margin:4px}
-button.secondary{background:#52677a}
-button.danger{background:#a73535}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}
-.stat{background:#e8f1f8;padding:18px;border-radius:9px;text-align:center}
-.stat strong{display:block;font-size:25px;margin-top:8px}
+button{background:#12618a;color:white;border:0;padding:12px 18px;border-radius:7px;margin:4px}
 .hidden{display:none}
-table{width:100%;border-collapse:collapse;min-width:650px}
-th,td{padding:11px;border-bottom:1px solid #ddd;text-align:right}
-th{background:#e9f0f5}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.stat{background:#e8f1f8;padding:18px;border-radius:9px;text-align:center}
+table{width:100%;border-collapse:collapse;min-width:600px}
+th,td{padding:10px;border-bottom:1px solid #ddd;text-align:right}
 .table-wrap{overflow-x:auto}
-#message{padding:10px;color:#a12b2b}
 </style>
 </head>
 <body>
-
 <header>
 <h2>الشركة الدولية</h2>
 <div>قطاع الخدمات | نظام إدارة العمال</div>
 </header>
-
 <div class="container">
-
 <section id="login" class="card">
 <h3>تسجيل دخول المدير</h3>
 <label>اسم المستخدم</label>
-<input id="username" type="text" placeholder="أدخل اسم المستخدم">
+<input id="username" placeholder="اسم المستخدم">
 <label>كلمة المرور</label>
 <input id="password" type="password" placeholder="كلمة المرور">
-<button onclick="loginUser()">دخول إلى المنظومة</button>
+<button id="loginButton" onclick="loginUser()">دخول</button>
 <div id="message"></div>
 </section>
-
 <section id="app" class="hidden">
 <div class="card">
-<strong id="welcome">مرحباً بك في المنظومة</strong>
-<button class="danger" onclick="logoutUser()">تسجيل الخروج</button>
+<strong id="welcome">مرحباً بك</strong>
+<button onclick="logoutUser()">خروج</button>
 </div>
-
 <div class="grid">
 <div class="stat">إجمالي العمال<strong id="total">0</strong></div>
 <div class="stat">العمال النشطون<strong id="active">0</strong></div>
 </div>
-
 <div class="card">
 <h3>تسجيل عامل جديد</h3>
 <input id="employee_number" placeholder="الرقم الوظيفي">
@@ -67,38 +55,28 @@ th{background:#e9f0f5}
 <input id="job_title" placeholder="المسمى الوظيفي">
 <select id="shift">
 <option value="">اختر الوردية</option>
-<option value="الأولى">الأولى</option>
-<option value="الثانية">الثانية</option>
-<option value="الثالثة">الثالثة</option>
+<option>الأولى</option>
+<option>الثانية</option>
+<option>الثالثة</option>
 </select>
-<label>تاريخ التعيين</label>
-<input id="hire_date" type="date">
 <select id="status">
 <option value="نشط">نشط</option>
 <option value="غير نشط">غير نشط</option>
 </select>
 <button onclick="saveWorker()">حفظ العامل</button>
-<button class="secondary" onclick="clearForm()">مسح الحقول</button>
+<button onclick="clearForm()">مسح الحقول</button>
 <div id="formMessage"></div>
 </div>
-
 <div class="card">
 <h3>سجل العمال</h3>
-<input id="search" placeholder="ابحث بالاسم أو الرقم الوظيفي" oninput="renderWorkers()">
+<input id="search" placeholder="ابحث عن عامل" oninput="renderWorkers()">
 <button onclick="loadWorkers()">تحديث البيانات</button>
 <div class="table-wrap">
 <table>
-<thead>
-<tr>
-<th>الرقم الوظيفي</th>
-<th>الاسم</th>
-<th>الهاتف</th>
-<th>الوظيفة</th>
-<th>الوردية</th>
-<th>الحالة</th>
-<th>الإجراء</th>
-</tr>
-</thead>
+<thead><tr>
+<th>الرقم</th><th>الاسم</th><th>الهاتف</th>
+<th>الوظيفة</th><th>الوردية</th><th>الحالة</th><th>تعديل</th>
+</tr></thead>
 <tbody id="workersList"></tbody>
 </table>
 </div>
@@ -107,182 +85,231 @@ th{background:#e9f0f5}
 </div>
 
 <script>
-const SUPABASE_URL = 'https://rrsmfmqfammrgqyruwln.supabase.co';
-const SUPABASE_KEY = 'sb_publishable_9cSw3iIR89HG9chqwjayXA_KS1M-R2t';
+const SUPABASE_URL='https://rrsmfmqfammrgqyruwln.supabase.co';
+const SUPABASE_KEY='sb_publishable_9cSw3iIR89HG9chqwjayXA_KS1M-R2t';
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 
-const db = window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+let workers=[];
+let editingId=null;
+let checkingSession=false;
 
-let workers = [];
-let editingId = null;
-
-function msg(text){
- document.getElementById('message').textContent=text;
+function msg(t){
+document.getElementById('message').textContent=t;
+}
+function formMsg(t){
+document.getElementById('formMessage').textContent=t;
 }
 
 async function loginUser(){
- const email=document.getElementById('email').value.trim();
- const password=document.getElementById('password').value;
- async function loginUser(){
- const username = document.getElementById('username').value.trim();
- const password = document.getElementById('password').value;
+const username=document.getElementById('username').value.trim();
+const password=document.getElementById('password').value;
+const button=document.getElementById('loginButton');
 
- msg('جارٍ التحقق من اسم المستخدم...');
+if(!username||!password){
+msg('اكتب اسم المستخدم وكلمة المرور');
+return;
+}
 
- const {data: user, error: lookupError} = await db
-   .from('user_roles')
-   .select('email')
-   .eq('username', username)
-   .eq('is_active', true)
-   .maybeSingle();
+button.disabled=true;
+msg('جارٍ التحقق من البيانات...');
 
- if(lookupError || !user || !user.email){
-   msg('اسم المستخدم غير موجود أو غير مصرح له');
-   return;
- }
+try{
+const {data,error}=await db.functions.invoke('login-with-username',{
+body:{username,password}
+});
 
- const {data, error} = await db.auth.signInWithPassword({
-   email: user.email,
-   password: password
- });
+if(error){
+msg('خطأ تسجيل الدخول: '+error.message);
+return;
+}
 
- if(error){
-   msg('تعذر الدخول: ' + error.message);
-   return;
- }
+if(!data||!data.session){
+msg(data?.error||'بيانات الدخول غير صحيحة');
+return;
+}
 
- await checkSession();
-}('جارٍ تسجيل الدخول...');
- const {data,error}=await db.auth.signInWithPassword({email,password});
- if(error){msg('تعذر الدخول: '+error.message);return;}
- await checkSession();
+const {error:sessionError}=await db.auth.setSession({
+access_token:data.session.access_token,
+refresh_token:data.session.refresh_token
+});
+
+if(sessionError){
+msg('خطأ حفظ الجلسة: '+sessionError.message);
+return;
+}
+
+document.getElementById('password').value='';
+await checkSession();
+
+}catch(e){
+msg('خطأ اتصال: '+e.message);
+}finally{
+button.disabled=false;
+}
 }
 
 async function checkSession(){
- const {data:{session}}=await db.auth.getSession();
- if(!session){
-  document.getElementById('login').classList.remove('hidden');
-  document.getElementById('app').classList.add('hidden');
-  return;
- }
- const {data:role,error}=await db.from('user_roles')
-  .select('full_name,role,is_active')
-  .eq('user_id',session.user.id)
-  .maybeSingle();
+if(checkingSession)return;
+checkingSession=true;
 
- if(error || !role || role.role!=='admin' || role.is_active!==true){
-  await db.auth.signOut();
-  msg('هذا الحساب غير مصرح له بدخول المنظومة.');
-  return;
- }
+try{
+const {data:{session},error:sessionError}=await db.auth.getSession();
 
- document.getElementById('login').classList.add('hidden');
- document.getElementById('app').classList.remove('hidden');
- document.getElementById('welcome').textContent='مرحباً '+role.full_name;
- await loadWorkers();
+if(sessionError||!session){
+document.getElementById('login').classList.remove('hidden');
+document.getElementById('app').classList.add('hidden');
+return;
 }
 
+const {data:role,error}=await db.from('user_roles')
+.select('full_name,role,is_active')
+.eq('user_id',session.user.id)
+.maybeSingle();
+
+if(error||!role||role.role!=='admin'||role.is_active!==true){
+await db.auth.signOut();
+document.getElementById('login').classList.remove('hidden');
+document.getElementById('app').classList.add('hidden');
+msg('الحساب غير مصرح له بالدخول');
+return;
+}
+
+document.getElementById('login').classList.add('hidden');
+document.getElementById('app').classList.remove('hidden');
+document.getElementById('welcome').textContent='مرحباً '+role.full_name;
+
+await loadWorkers();
+
+}catch(e){
+msg('خطأ التحقق: '+e.message);
+}finally{
+checkingSession=false;
+}
+}
+</script>
+
+<script>
 async function logoutUser(){
- await db.auth.signOut();
- location.reload();
+await db.auth.signOut();
+location.reload();
 }
 
 async function loadWorkers(){
- const {data,error}=await db.from('Workers')
-  .select('*').order('id',{ascending:false});
- if(error){
-  alert('خطأ في تحميل العمال: '+error.message);
-  return;
- }
- workers=data||[];
- renderWorkers();
- document.getElementById('total').textContent=workers.length;
- document.getElementById('active').textContent=
-  workers.filter(w=>w.status==='نشط').length;
+const {data,error}=await db.from('Workers')
+.select('*')
+.order('id',{ascending:false});
+
+if(error){
+alert('خطأ تحميل العمال: '+error.message);
+return;
+}
+
+workers=data||[];
+renderWorkers();
+
+document.getElementById('total').textContent=workers.length;
+document.getElementById('active').textContent=
+workers.filter(w=>w.status==='نشط').length;
 }
 
 async function saveWorker(){
- const number=document.getElementById('employee_number').value.trim();
- const name=document.getElementById('full_name').value.trim();
+const number=document.getElementById('employee_number').value.trim();
+const name=document.getElementById('full_name').value.trim();
 
- if(!number || !name){
-  alert('يرجى إدخال الرقم الوظيفي واسم العامل');
-  return;
- }
+if(!number||!name){
+formMsg('أدخل الرقم الوظيفي والاسم');
+return;
+}
 
- const record={
-  employee_number:number,
-  full_name:name,
-  phone:document.getElementById('phone').value.trim(),
-  address:document.getElementById('address').value.trim(),
-  job_title:document.getElementById('job_title').value.trim(),
-  shift:document.getElementById('shift').value,
-  hire_date:document.getElementById('hire_date').value||null,
-  status:document.getElementById('status').value
- };
+const record={
+employee_number:number,
+full_name:name,
+phone:document.getElementById('phone').value.trim(),
+address:document.getElementById('address').value.trim(),
+job_title:document.getElementById('job_title').value.trim(),
+shift:document.getElementById('shift').value,
+status:document.getElementById('status').value
+};
 
- let result;
- if(editingId){
-  result=await db.from('Workers').update(record).eq('id',editingId);
- }else{
-  result=await db.from('Workers').insert(record);
- }
+let result;
 
- if(result.error){
-  alert('لم يتم الحفظ: '+result.error.message);
-  return;
- }
+if(editingId!==null){
+result=await db.from('Workers').update(record).eq('id',editingId);
+}else{
+result=await db.from('Workers').insert(record);
+}
 
- alert('تم حفظ بيانات العامل بنجاح');
- clearForm();
- await loadWorkers();
+if(result.error){
+formMsg('خطأ الحفظ: '+result.error.message);
+return;
+}
+
+formMsg('تم حفظ العامل بنجاح');
+clearForm();
+await loadWorkers();
 }
 
 function renderWorkers(){
- const term=document.getElementById('search').value.trim().toLowerCase();
- const filtered=workers.filter(w=>
-  String(w.full_name||'').toLowerCase().includes(term) ||
-  String(w.employee_number||'').toLowerCase().includes(term)
- );
- document.getElementById('workersList').innerHTML=filtered.map(w=>`
- <tr>
- <td>${escapeHTML(w.employee_number)}</td>
- <td>${escapeHTML(w.full_name)}</td>
- <td>${escapeHTML(w.phone)}</td>
- <td>${escapeHTML(w.job_title)}</td>
- <td>${escapeHTML(w.shift)}</td>
- <td>${escapeHTML(w.status)}</td>
- <td><button onclick="editWorker('${w.id}')">تعديل</button></td>
- </tr>`).join('');
+const term=document.getElementById('search').value.trim().toLowerCase();
+
+const filtered=workers.filter(w=>
+String(w.full_name||'').toLowerCase().includes(term)||
+String(w.employee_number||'').toLowerCase().includes(term)
+);
+
+document.getElementById('workersList').innerHTML=
+filtered.map(w=>`
+<tr>
+<td>${escapeHTML(w.employee_number)}</td>
+<td>${escapeHTML(w.full_name)}</td>
+<td>${escapeHTML(w.phone)}</td>
+<td>${escapeHTML(w.job_title)}</td>
+<td>${escapeHTML(w.shift)}</td>
+<td>${escapeHTML(w.status)}</td>
+<td><button onclick="editWorker(${Number(w.id)})">تعديل</button></td>
+</tr>
+`).join('');
 }
 
 function escapeHTML(value){
- return String(value??'').replace(/[&<>"']/g,c=>({
- '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
- })[c]);
+return String(value??'').replace(/[&<>"']/g,c=>({
+'&':'&amp;','<':'&lt;','>':'&gt;',
+'"':'&quot;',"'":'&#39;'
+})[c]);
 }
 
 function editWorker(id){
- const w=workers.find(x=>String(x.id)===String(id));
- if(!w)return;
- editingId=w.id;
- ['employee_number','full_name','phone','address','job_title',
-  'shift','hire_date','status'].forEach(k=>{
-  document.getElementById(k).value=w[k]??'';
- });
- window.scrollTo({top:0,behavior:'smooth'});
+const w=workers.find(x=>Number(x.id)===Number(id));
+if(!w)return;
+
+editingId=w.id;
+
+['employee_number','full_name','phone','address',
+'job_title','shift','status'].forEach(k=>{
+document.getElementById(k).value=w[k]??'';
+});
+
+formMsg('تعديل بيانات العامل');
+window.scrollTo({top:0,behavior:'smooth'});
 }
 
 function clearForm(){
- editingId=null;
- ['employee_number','full_name','phone','address','job_title',
-  'shift','hire_date'].forEach(k=>{
-  document.getElementById(k).value='';
- });
- document.getElementById('status').value='نشط';
+editingId=null;
+
+['employee_number','full_name','phone','address',
+'job_title','shift'].forEach(k=>{
+document.getElementById(k).value='';
+});
+
+document.getElementById('status').value='نشط';
+formMsg('');
 }
 
-db.auth.onAuthStateChange(()=>{
- setTimeout(checkSession,0);
+db.auth.onAuthStateChange((event,session)=>{
+if(event==='SIGNED_OUT'){
+document.getElementById('login').classList.remove('hidden');
+document.getElementById('app').classList.add('hidden');
+}
 });
 
 checkSession();
