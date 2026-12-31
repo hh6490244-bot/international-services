@@ -122,7 +122,36 @@ function msg(text){
 async function loginUser(){
  const email=document.getElementById('email').value.trim();
  const password=document.getElementById('password').value;
- msg('جارٍ تسجيل الدخول...');
+ async function loginUser(){
+ const username = document.getElementById('username').value.trim();
+ const password = document.getElementById('password').value;
+
+ msg('جارٍ التحقق من اسم المستخدم...');
+
+ const {data: user, error: lookupError} = await db
+   .from('user_roles')
+   .select('email')
+   .eq('username', username)
+   .eq('is_active', true)
+   .maybeSingle();
+
+ if(lookupError || !user || !user.email){
+   msg('اسم المستخدم غير موجود أو غير مصرح له');
+   return;
+ }
+
+ const {data, error} = await db.auth.signInWithPassword({
+   email: user.email,
+   password: password
+ });
+
+ if(error){
+   msg('تعذر الدخول: ' + error.message);
+   return;
+ }
+
+ await checkSession();
+}('جارٍ تسجيل الدخول...');
  const {data,error}=await db.auth.signInWithPassword({email,password});
  if(error){msg('تعذر الدخول: '+error.message);return;}
  await checkSession();
