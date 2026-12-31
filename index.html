@@ -13,13 +13,15 @@ header{background:#123653;color:white;padding:22px;text-align:center}
 .container{max-width:1000px;margin:20px auto;padding:15px}
 .card{background:white;padding:20px;border-radius:12px;margin-bottom:16px}
 input,select{width:100%;padding:12px;margin:7px 0 13px;border:1px solid #ccd5df;border-radius:7px;font-size:16px}
-button{background:#12618a;color:white;border:0;padding:12px 18px;border-radius:7px;margin:4px}
+button{background:#12618a;color:white;border:0;padding:12px 18px;border-radius:7px;margin:4px;cursor:pointer}
 .hidden{display:none}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
 .stat{background:#e8f1f8;padding:18px;border-radius:9px;text-align:center}
+.stat strong{display:block;font-size:24px;margin-top:8px}
 table{width:100%;border-collapse:collapse;min-width:600px}
 th,td{padding:10px;border-bottom:1px solid #ddd;text-align:right}
 .table-wrap{overflow-x:auto}
+#message,#formMessage{margin-top:10px;color:#b3261e}
 </style>
 </head>
 <body>
@@ -69,13 +71,13 @@ th,td{padding:10px;border-bottom:1px solid #ddd;text-align:right}
 </div>
 <div class="card">
 <h3>سجل العمال</h3>
-<input id="search" placeholder="ابحث عن عامل" oninput="renderWorkers()">
+<input id="search" placeholder="ابحث بالاسم أو الرقم الوظيفي" oninput="renderWorkers()">
 <button onclick="loadWorkers()">تحديث البيانات</button>
 <div class="table-wrap">
 <table>
 <thead><tr>
 <th>الرقم</th><th>الاسم</th><th>الهاتف</th>
-<th>الوظيفة</th><th>الوردية</th><th>الحالة</th><th>تعديل</th>
+<th>الوظيفة</th><th>الوردية</th><th>الحالة</th><th>الإجراءات</th>
 </tr></thead>
 <tbody id="workersList"></tbody>
 </table>
@@ -83,10 +85,11 @@ th,td{padding:10px;border-bottom:1px solid #ddd;text-align:right}
 </div>
 </section>
 </div>
-
 <script>
+
 const SUPABASE_URL='https://rrsmfmqfammrgqyruwln.supabase.co';
 const SUPABASE_KEY='sb_publishable_9cSw3iIR89HG9chqwjayXA_KS1M-R2t';
+
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 
 let workers=[];
@@ -96,6 +99,7 @@ let checkingSession=false;
 function msg(t){
 document.getElementById('message').textContent=t;
 }
+
 function formMsg(t){
 document.getElementById('formMessage').textContent=t;
 }
@@ -186,9 +190,7 @@ msg('خطأ التحقق: '+e.message);
 checkingSession=false;
 }
 }
-</script>
 
-<script>
 async function logoutUser(){
 await db.auth.signOut();
 location.reload();
@@ -266,16 +268,45 @@ filtered.map(w=>`
 <td>${escapeHTML(w.job_title)}</td>
 <td>${escapeHTML(w.shift)}</td>
 <td>${escapeHTML(w.status)}</td>
-<td><button onclick="editWorker(${Number(w.id)})">تعديل</button></td>
+<td>
+<button onclick="editWorker(${Number(w.id)})">تعديل</button>
+<button style="background:#c62828" onclick="deleteWorker(${Number(w.id)})">حذف</button>
+</td>
 </tr>
 `).join('');
 }
 
 function escapeHTML(value){
 return String(value??'').replace(/[&<>"']/g,c=>({
-'&':'&amp;','<':'&lt;','>':'&gt;',
-'"':'&quot;',"'":'&#39;'
+'&':'&amp;',
+'<':'&lt;',
+'>':'&gt;',
+'"':'&quot;',
+"'":'&#39;'
 })[c]);
+}
+
+async function deleteWorker(id){
+const w=workers.find(x=>Number(x.id)===Number(id));
+if(!w)return;
+
+const confirmDelete=confirm(
+'هل أنت متأكد من حذف العامل: '+w.full_name+' ؟'
+);
+
+if(!confirmDelete)return;
+
+const {error}=await db.from('Workers')
+.delete()
+.eq('id',id);
+
+if(error){
+alert('خطأ الحذف: '+error.message);
+return;
+}
+
+alert('تم حذف العامل بنجاح');
+await loadWorkers();
 }
 
 function editWorker(id){
